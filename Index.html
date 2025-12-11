@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gilbert MKII</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #2a2a2a;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+            color: #f0f0f0;
+        }
+
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+
+        .scope-container {
+            background-color: #0a0a0a;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #333;
+            position: relative;
+        }
+
+        .capture-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 4px 8px;
+            transition: color 0.2s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .capture-button:hover {
+            color: #bbb;
+        }
+
+        #scope {
+            display: block;
+            width: 100%;
+            height: 400px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+        
+        .slider-container {
+            position: relative;
+            width: 140px;
+            height: 24px;
+        }
+        
+        .slider-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #555;
+            border-radius: 2px;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .toggle-button {
+            background-color: #333;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 12px 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .toggle-button:hover {
+            background-color: #444;
+            border-color: #666;
+        }
+
+        .toggle-button:active {
+            background-color: #222;
+        }
+
+        label {
+            font-size: 12px;
+            color: #b0b0b0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="range"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            outline: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            margin: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        /* Hide default tracks since we're using our own div */
+        input[type="range"]::-webkit-slider-track {
+            background: transparent;
+            border: none;
+        }
+        
+        input[type="range"]::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+        
+        /* Webkit thumb */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #4CAF50;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Firefox thumb */
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: #4CAF50;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            -moz-appearance: none;
+            position: relative;
+            z-index: 3;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 3px;
+            border-radius: 1px;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #4CAF50;
+            margin-top: 4px;
+        }
+
+        .gain-switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .gain-switch {
+            position: relative;
+            width: 40px;
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gain-switch-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 16px;
+            height: 16px;
+            background: #4CAF50;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .gain-switch.high .gain-switch-slider {
+            transform: translateX(16px);
+        }
+
+        .gain-label {
+            font-size: 12px;
+            color: #b0b0b0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info {
+            background-color: #1a1a1a;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #a0a0a0;
+            position: relative;
+            min-height: 100px;
+        }
+        
+        .info-nav {
+            position: absolute;
+            bottom: 10px;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            user-select: none;
+            transition: color 0.2s;
+            padding: 10px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .info-nav:hover {
+            color: #999;
+        }
+        
+        .info-nav.prev {
+            left: 15px;
+        }
+        
+        .info-nav.next {
+            right: 15px;
+        }
+        
+        .info-content {
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                max-width: 100%;
+            }
+            
+            .controls {
+                gap: 20px;
+            }
+            
+            .slider-container {
+                width: 120px;
+            }
+            
+            .legend {
+                gap: 15px;
+                font-size: 11px;
+            }
+            
+            .legend-color {
+                width: 16px;
+                height: 3px;
+            }
+            
+            #scope {
+                height: 300px;
+            }
+            
+            .toggle-button {
+                padding: 10px 16px;
+                font-size: 11px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                gap: 15px;
+            }
+            
+            .slider-container {
+                width: 100px;
+            }
+            
+            .control-group {
+                gap: 6px;
+            }
+            
+            label {
+                font-size: 11px;
+            }
+            
+            .value-display {
+                font-size: 11px;
+            }
+            
+            #scope {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gilbert mkii</h1>
+        
+        <div class="scope-container">
+        <button class="capture-button" id="captureButton">Capture</button>
+        <canvas id="scope"></canvas>
+        </div>
+        
+        <div class="legend" id="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #00ffff;"></div>
+                <span>Input</span>
+            </div>
+            <div class="legend-item individual-output">
+                <div class="legend-color" style="background-color: #0044aa;"></div>
+                <span>Output 1</span>
+            </div>
+            <div class="legend-item individual-output">
+                <div class="legend-color" style="background-color: #ff8800;"></div>
+                <span>Output 2</span>
+            </div>
+            <div class="legend-item individual-output">
+                <div class="legend-color" style="background-color: #ff00ff;"></div>
+                <span>Output 3</span>
+            </div>
+            <div class="legend-item individual-output">
+                <div class="legend-color" style="background-color: #ffff00;"></div>
+                <span>Output 4</span>
+            </div>
+            <div class="legend-item fold-output" style="display: none;">
+                <div class="legend-color" style="background-color: #ffff00;"></div>
+                <span>Fold Output</span>
+            </div>
+        </div>
+        
+        <div class="gain-switch-container">
+            <div class="gain-switch" id="gainSwitch">
+                <div class="gain-switch-slider"></div>
+            </div>
+            <span class="gain-label" id="gainLabel">Low Gain</span>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>Input Level</label>
+                <div class="slider-container">
+                    <div class="slider-track"></div>
+                    <input type="range" id="amplitude" min="0" max="10" step="0.1" value="10">
+                </div>
+                <div class="value-display" id="ampDisplay">±5.0V</div>
+            </div>
+            <div class="control-group">
+                <label>Bias</label>
+                <div class="slider-container">
+                    <div class="slider-track"></div>
+                    <input type="range" id="offset" min="-5" max="5" step="0.1" value="0">
+                </div>
+                <div class="value-display" id="offsetDisplay">0.0V</div>
+            </div>
+            <div class="control-group">
+                <label>Output Level</label>
+                <div class="slider-container">
+                    <div class="slider-track"></div>
+                    <input type="range" id="outputLevel" min="0" max="5" step="0.1" value="5">
+                </div>
+                <div class="value-display" id="outputDisplay">5.0V</div>
+            </div>
+            <button class="toggle-button" id="waveformButton">Waveform</button>
+            <button class="toggle-button" id="toggleButton">Fold Output</button>
+        </div>
+        
+        <div class="info">
+            <div class="info-content" id="infoContent">
+                As the input voltage increases from -5V to +5V, four unipolar sinusoidal waveforms rise and fall sequentially at the four main outputs. This allows a single CV source to generate four new control voltages that are tailored for quadraphonic panning, multi-channel crossfading, and multi-channel signal routing. Alternatively, these four new control voltages can sequentially modulate four different parameters in your modular system, creating a lot of dynamic and complex movement that all stems from a single CV source.<br><br>Trace the input voltage while taking note of the activity at the four main outputs. Toggle the waveform button and watch how the input waveform affects the four outputs.
+            </div>
+            <span class="info-nav prev" id="infoPrev" style="display: none;">&lt;&lt; prev</span>
+            <span class="info-nav next" id="infoNext" style="display: none;">next &gt;&gt;</span>
+        </div>
+    </div>
+
+    <script>
+        let canvas = document.getElementById('scope');
+        let ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const rect = container.getBoundingClientRect();
+            const width = rect.width - 40; // Account for padding
+            const height = 400;
+            
+            canvas.width = width;
+            canvas.height = height;
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            drawScope();
+        });
+        
+        // Scope dimensions
+        let margin = 50;
+        let amplitude = 5; // Peak amplitude (±5V)
+        let offset = 0;
+        let outputLevel = 5; // Output scaling (0-5V)
+        let showFoldOutput = false;
+        let waveformType = 'triangle'; // 'triangle', 'sawtooth', or 'sine'
+        let highGainMode = false; // false = low gain, true = high gain
+        
+        // Info text management
+        let currentInfoIndex = 0;
+        const individualTexts = [
+            "As the input voltage increases from -5V to +5V, four unipolar sinusoidal waveforms rise and fall sequentially at the four main outputs. This allows a single CV source to generate four new control voltages that are tailored for quadraphonic panning, multi-channel crossfading, and multi-channel signal routing. Alternatively, these four new control voltages can sequentially modulate four different parameters in your modular system, creating a lot of dynamic and complex movement that all stems from a single CV source.<br><br>Trace the input voltage while taking note of the activity at the four main outputs. Toggle the waveform button and watch how the input waveform affects the four outputs.",
+            "The activity at the four main outputs is directly dependent on the range of the input voltage. Use the slider to reduce the input level to 1.6V. Notice that now only outputs 2 and 3 are active. Use the bias control to adjust the offset voltage to -3.3V and then +3.3V. Respectively outputs 1 and 2 are active and then outputs 3 and 4. To activate only three outputs, adjust the input voltage to 3.3V and the bias control to either -1.7V or +1.7V.<br><br>Using Gilbert IRL is not so clinical. The real time feedback provided by the LEDs makes Gilbert an intuitive and playful device. These specific examples demonstrate how the output voltages are dependent on the input voltage and that by adjusting the input level and bias control, Gilbert can continuously transition from four part modulation to two part modulation.",
+            "The outputs can also be activated manually. Reduce the input voltage to 0V and then adjust the bias control to manually control the activity at the four outputs. The bias control is a great performance tool because it allows you to manually adjust four CV sources sequentially."
+    
+        ];
+        const foldTexts = [
+            "The four main output voltages are internally processed through a bipolar mixer to provide a bipolar waveform at the \"fold output\". This allows Gilbert to act as a wavefolder & frequency multiplier when processing audio waveforms or LFOs. Watch the shape of the fold output as you adjust the input level and bias control.",
+            "High gain mode activates additional folding stages for higher amounts of wave folding and frequency multiplication. Toggle the gain switch and watch the fold output as you adjust the input level and bias control. With the additional gain, watch the effect of toggling the input waveform.<br><br>The output level controls the amplitude of all of the outputs simultaneously. Adjust the output level and note how it differs from adjusting the input level. Modulating the output level is a great way to add another layer of complexity to your patches. When Gilbert is processing CV, the output level will vary the modulation depth of the newly generated CV. When Gilbert is processing audio, the output level will adjust the volume of the fold output.",
+            "View the indivudal outputs again and view the effects of high gain mode and adjusting the output level."
+        ];
+        
+        function updateInfoText() {
+            const infoContent = document.getElementById('infoContent');
+            const prevButton = document.getElementById('infoPrev');
+            const nextButton = document.getElementById('infoNext');
+            const texts = showFoldOutput ? foldTexts : individualTexts;
+            
+            // Update the text content
+            infoContent.innerHTML = texts[currentInfoIndex];
+            
+            // Show/hide navigation buttons based on current position
+            // Show prev button only if not on first page
+            if (currentInfoIndex > 0) {
+                prevButton.style.display = 'block';
+            } else {
+                prevButton.style.display = 'none';
+            }
+            
+            // Show next button only if not on last page
+            if (currentInfoIndex < texts.length - 1) {
+                nextButton.style.display = 'block';
+            } else {
+                nextButton.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('infoPrev').addEventListener('click', () => {
+            const texts = showFoldOutput ? foldTexts : individualTexts;
+            if (currentInfoIndex > 0) {
+                currentInfoIndex--;
+                updateInfoText();
+            }
+        });
+        
+        document.getElementById('infoNext').addEventListener('click', () => {
+            const texts = showFoldOutput ? foldTexts : individualTexts;
+            if (currentInfoIndex < texts.length - 1) {
+                currentInfoIndex++;
+                updateInfoText();
+            }
+        });
+        
+        // Update displays
+        document.getElementById('amplitude').addEventListener('input', (e) => {
+            amplitude = parseFloat(e.target.value) / 2; // Convert 0-10 range to 0-5 amplitude
+            document.getElementById('ampDisplay').textContent = `±${amplitude.toFixed(1)}V`;
+            drawScope();
+        });
+        
+        document.getElementById('offset').addEventListener('input', (e) => {
+            offset = parseFloat(e.target.value);
+            document.getElementById('offsetDisplay').textContent = `${offset > 0 ? '+' : ''}${offset.toFixed(1)}V`;
+            drawScope();
+        });
+        
+        document.getElementById('outputLevel').addEventListener('input', (e) => {
+            outputLevel = parseFloat(e.target.value);
+            document.getElementById('outputDisplay').textContent = `${outputLevel.toFixed(1)}V`;
+            drawScope();
+        });
+        
+        // Waveform button
+        document.getElementById('waveformButton').addEventListener('click', () => {
+            // Cycle through waveform types
+            if (waveformType === 'triangle') {
+                waveformType = 'sawtooth';
+            } else if (waveformType === 'sawtooth') {
+                waveformType = 'sine';
+            } else {
+                waveformType = 'triangle';
+            }
+            drawScope();
+        });
+        
+        // Toggle button
+        document.getElementById('toggleButton').addEventListener('click', () => {
+            showFoldOutput = !showFoldOutput;
+            document.getElementById('toggleButton').textContent = showFoldOutput ? 'Individual Outputs' : 'Fold Output';
+            
+            // Toggle legend items
+            const individualOutputs = document.querySelectorAll('.individual-output');
+            const foldOutput = document.querySelectorAll('.fold-output');
+            
+            individualOutputs.forEach(el => {
+                el.style.display = showFoldOutput ? 'none' : 'flex';
+            });
+            
+            foldOutput.forEach(el => {
+                el.style.display = showFoldOutput ? 'flex' : 'none';
+            });
+            
+            // Reset info text to first item in new mode
+            currentInfoIndex = 0;
+            updateInfoText();
+            
+            drawScope();
+        });
+        
+        // Gain switch with touch support
+        const gainSwitch = document.getElementById('gainSwitch');
+        
+        function toggleGainSwitch() {
+            highGainMode = !highGainMode;
+            const switchElement = document.getElementById('gainSwitch');
+            const labelElement = document.getElementById('gainLabel');
+            
+            if (highGainMode) {
+                switchElement.classList.add('high');
+                labelElement.textContent = 'High Gain';
+            } else {
+                switchElement.classList.remove('high');
+                labelElement.textContent = 'Low Gain';
+            }
+            
+            drawScope();
+        }
+        
+        gainSwitch.addEventListener('click', toggleGainSwitch);
+        gainSwitch.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            toggleGainSwitch();
+        });
+        
+        // Hyperbolic tangent transfer function
+        function transferFunction(inputV, centerV, scale = 2) {
+            const x = (inputV - centerV) * scale;
+            return 2.5 * (1 - Math.tanh(x));
+        }
+        
+        // Calculate output voltages based on input
+        function calculateOutputs(inputV) {
+            const outputs = [0, 0, 0, 0];
+            
+            // Clamp input voltage to -5V to +5V range
+            inputV = Math.max(-5, Math.min(5, inputV));
+            
+            if (highGainMode) {
+                // HIGH GAIN MODE - Multiple transitions per output
+                
+                // Output 1: 0V until -2.8V, rises to 5V at -1.7V, falls to 0V at -0.6V,
+                // rises again to 5V at 2.7V, falls to 0V at 3.8V
+                if (inputV >= -2.8 && inputV <= -0.6) {
+                    const range = -0.6 - (-2.8);
+                    const t = (inputV - (-2.8)) / range;
+                    outputs[0] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                } else if (inputV >= 1.6 && inputV <= 3.8) {
+                    const range = 3.8 - 1.6;
+                    const t = (inputV - 1.6) / range;
+                    outputs[0] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                }
+                
+                // Output 2: 5V at -4.9V, falls to 0V at -3.9V, rises to 5V at -0.6V,
+                // falls to 0V at 0.5V, rises to 5V at 3.8V
+                if (inputV <= -4.9) {
+                    // Stay at 5V for all inputs at or below -4.9V
+                    outputs[1] = 5;
+                } else if (inputV > -4.9 && inputV <= -3.9) {
+                    const t = (inputV - (-4.9)) / 1.0;
+                    outputs[1] = 2.5 * (1 + Math.cos(t * Math.PI));
+                } else if (inputV >= -1.7 && inputV <= 0.5) {
+                    const range = 0.5 - (-1.7);
+                    const t = (inputV - (-1.7)) / range;
+                    outputs[1] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                } else if (inputV >= 2.7 && inputV <= 4.9) {
+                    const range = 4.9 - 2.7;
+                    const t = (inputV - 2.7) / range;
+                    outputs[1] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                }
+                
+                // Output 3: 0V at -4.9V, rises to 5V at -3.9V, falls to 0V at -2.8V,
+                // rises to 5V at 0.5V, falls to 0V at 1.6V, rises at 4.35V
+                if (inputV >= -4.9 && inputV <= -2.8) {
+                    const range = -2.8 - (-4.9);
+                    const t = (inputV - (-4.9)) / range;
+                    outputs[2] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                } else if (inputV >= -0.6 && inputV <= 1.6) {
+                    const range = 1.6 - (-0.6);
+                    const t = (inputV - (-0.6)) / range;
+                    outputs[2] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                } else if (inputV >= 3.8 && inputV <= 5) {
+                    const t = (inputV - 3.8) / 1.2;
+                    outputs[2] = 2.5 * (1 - Math.cos(t * Math.PI));
+                }
+                
+                // Output 4: 0V until -3.9V, rises to 5V at -2.8V, falls to 0V at -1.7V,
+                // rises to 5V at 1.6V, falls to 0V at 2.7V
+                if (inputV >= -3.9 && inputV <= -1.7) {
+                    const range = -1.7 - (-3.9);
+                    const t = (inputV - (-3.9)) / range;
+                    outputs[3] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                } else if (inputV >= 0.5 && inputV <= 2.7) {
+                    const range = 2.7 - 0.5;
+                    const t = (inputV - 0.5) / range;
+                    outputs[3] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                }
+                
+            } else {
+                // LOW GAIN MODE - Original behavior
+                // OUTPUT 1: Active from -5V to -1.66V
+                if (inputV >= -5 && inputV <= -1.66) {
+                    const t = (inputV + 5) / 3.34;
+                    outputs[0] = 2.5 * (1 + Math.cos(t * Math.PI));
+                }
+                
+                // OUTPUT 2: Active from -5V to +1.66V
+                if (inputV >= -5 && inputV <= 1.66) {
+                    const t = (inputV + 5) / 6.66;
+                    outputs[1] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                }
+                
+                // OUTPUT 3: Active from -1.66V to +5V
+                if (inputV >= -1.66 && inputV <= 5) {
+                    const t = (inputV + 1.66) / 6.66;
+                    outputs[2] = 2.5 * (1 - Math.cos(2 * t * Math.PI));
+                }
+                
+                // OUTPUT 4: Active from +1.66V to +5V
+                if (inputV >= 1.66 && inputV <= 5) {
+                    const t = (inputV - 1.66) / 3.34;
+                    outputs[3] = 2.5 * (1 - Math.cos(t * Math.PI));
+                }
+            }
+            
+            // Apply output level scaling
+            const scaleFactor = outputLevel / 5;
+            
+            // Ensure outputs are within range and apply scaling
+            return outputs.map(v => Math.max(0, Math.min(5, v)) * scaleFactor);
+        }
+        
+        // Generate triangle wave for one complete cycle (compatibility wrapper)
+        function generateTriangleWave(numPoints) {
+            return generateWaveform(numPoints);
+        }
+        
+        // Generate waveform for one complete cycle
+        function generateWaveform(numPoints) {
+            const data = [];
+            for (let i = 0; i < numPoints; i++) {
+                const phase = i / (numPoints - 1); // 0 to 1
+                
+                let value;
+                
+                if (waveformType === 'triangle') {
+                    // Triangle wave from -5 to +5
+                    if (phase < 0.5) {
+                        // Rising from -5 to +5
+                        value = -5 + 20 * phase;
+                    } else {
+                        // Falling from +5 to -5
+                        value = 15 - 20 * phase;
+                    }
+                } else if (waveformType === 'sawtooth') {
+                    // Sawtooth wave: rises from -5 to +5, then drops instantly
+                    value = -5 + 10 * phase;
+                } else if (waveformType === 'sine') {
+                    // Sine wave from -5 to +5
+                    value = 5 * Math.sin(2 * Math.PI * phase);
+                }
+                
+                // Apply amplitude scaling (0 to 1, where 1 = full ±5V range)
+                value = value * (amplitude / 5);
+                
+                // Apply offset (add after scaling)
+                value = value + offset;
+                
+                // Clamp to ±5V to keep within oscilloscope bounds
+                value = Math.max(-5, Math.min(5, value));
+                
+                data.push(value);
+            }
+            return data;
+        }
+        
+        function drawGrid() {
+            const plotWidth = canvas.width - 2 * margin;
+            const plotHeight = canvas.height - 2 * margin;
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            
+            // Vertical grid lines
+            for (let i = 0; i <= 10; i++) {
+                const x = margin + (i / 10) * plotWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, margin);
+                ctx.lineTo(x, margin + plotHeight);
+                ctx.stroke();
+            }
+            
+            // Horizontal grid lines
+            for (let i = 0; i <= 10; i++) {
+                const y = margin + (i / 10) * plotHeight;
+                ctx.beginPath();
+                ctx.moveTo(margin, y);
+                ctx.lineTo(margin + plotWidth, y);
+                ctx.stroke();
+            }
+            
+            // Center line (0V)
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 1;
+            const centerY = margin + plotHeight / 2;
+            ctx.beginPath();
+            ctx.moveTo(margin, centerY);
+            ctx.lineTo(margin + plotWidth, centerY);
+            ctx.stroke();
+            
+            // Axes
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(margin, margin, plotWidth, plotHeight);
+            
+            // Voltage labels
+            ctx.fillStyle = '#888';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            
+            for (let v = -5; v <= 5; v += 2.5) {
+                const y = margin + plotHeight - ((v + 5) / 10) * plotHeight;
+                ctx.fillText(v + 'V', margin - 10, y);
+            }
+        }
+        
+        function drawWaveform(data, color, lineWidth = 2) {
+            const plotWidth = canvas.width - 2 * margin;
+            const plotHeight = canvas.height - 2 * margin;
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            
+            for (let i = 0; i < data.length; i++) {
+                const x = margin + (i / (data.length - 1)) * plotWidth;
+                const y = margin + plotHeight - ((data[i] + 5) / 10) * plotHeight;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+        
+        function drawScope() {
+            // Clear canvas
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid();
+            
+            // Generate waveform data for one complete cycle
+            const numPoints = 500;
+            const inputData = generateWaveform(numPoints);
+            const outputData = [[], [], [], []];
+            const foldData = [];
+            
+            // Calculate outputs for each input value
+            for (let i = 0; i < numPoints; i++) {
+                const outputs = calculateOutputs(inputData[i]);
+                for (let j = 0; j < 4; j++) {
+                    outputData[j].push(outputs[j]);
+                }
+                
+                // Calculate fold output: Out1 + Out3 - Out2 - Out4
+                // This creates a bipolar output centered around 0V
+                const foldValue = outputs[0] + outputs[2] - outputs[1] - outputs[3];
+                foldData.push(foldValue);
+            }
+            
+            // Draw waveforms
+            drawWaveform(inputData, '#00ffff', 2);
+            
+            if (showFoldOutput) {
+                // Draw fold output
+                drawWaveform(foldData, '#ffff00', 2);
+            } else {
+                // Draw individual outputs
+                drawWaveform(outputData[0], '#0044aa', 2);
+                drawWaveform(outputData[1], '#ff8800', 2);
+                drawWaveform(outputData[2], '#ff00ff', 2);
+                drawWaveform(outputData[3], '#ffff00', 2);
+            }
+        }
+        
+       // Function to draw legend on canvas
+function drawLegendOnCanvas(context, canvasWidth, canvasHeight, scale = 1) {
+    const legendY = canvasHeight - 60 * scale;
+    const legendHeight = 50 * scale;
+    
+    // Set up text
+    context.font = `${12 * scale}px sans-serif`;
+    context.textAlign = 'left';  // Changed from 'center' to 'left'
+    context.textBaseline = 'middle';
+    
+    // Determine which legend items to show based on mode
+    let legendItems = [];
+    if (showFoldOutput) {
+        legendItems = [
+            { color: '#00ffff', label: 'Input' },
+            { color: '#ffff00', label: 'Fold Output' }
+        ];
+    } else {
+        legendItems = [
+            { color: '#00ffff', label: 'Input' },
+            { color: '#0044aa', label: 'Output 1' },
+            { color: '#ff8800', label: 'Output 2' },
+            { color: '#ff00ff', label: 'Output 3' },
+            { color: '#ffff00', label: 'Output 4' }
+        ];
+    }
+    
+    // Calculate spacing
+    const totalWidth = canvasWidth - 100 * scale;
+    const spacing = totalWidth / (legendItems.length + 1);
+    
+    // Draw each legend item
+    legendItems.forEach((item, index) => {
+        const x = 50 * scale + spacing * (index + 1);
+        const y = legendY + legendHeight / 2;
+        
+        // Draw color box
+        context.fillStyle = item.color;
+        context.fillRect(x - 15 * scale, y - 1.5 * scale, 20 * scale, 3 * scale);
+        
+        // Draw label (now left-aligned, positioned after the color box)
+        context.fillStyle = '#e0e0e0';
+        context.fillText(item.label, x + 10 * scale, y);
+    });
+}
+
+// Function to capture high-res PNG
+function captureGraph() {
+    const scale = 3;
+    const captureCanvas = document.createElement('canvas');
+    const captureCtx = captureCanvas.getContext('2d');
+    
+    // Set dimensions (include space for legend)
+    const baseWidth = canvas.width;
+    const baseHeight = canvas.height + 60; // Add 60px for legend
+    captureCanvas.width = baseWidth * scale;
+    captureCanvas.height = baseHeight * scale;
+    
+    // Save original canvas and context
+    const originalCanvas = canvas;
+    const originalCtx = ctx;
+    const originalMargin = margin;
+    
+    // Temporarily switch to capture canvas
+    canvas = captureCanvas;
+    ctx = captureCtx;
+    margin = margin * scale;
+    
+    // Draw the graph
+    drawScope();
+    
+    // Draw the legend
+    drawLegendOnCanvas(ctx, baseWidth * scale, baseHeight * scale, scale);
+    
+    // Restore original canvas and context
+    canvas = originalCanvas;
+    ctx = originalCtx;
+    margin = originalMargin;
+    
+    // Redraw the original canvas to ensure it's correct
+    drawScope();
+    
+    // Convert to blob and download
+    captureCanvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        
+        // Generate filename based on mode and parameters
+        const mode = showFoldOutput ? 'fold' : 'individual';
+        const gain = highGainMode ? 'highgain' : 'lowgain';
+        const filename = `gilbert-${mode}-${gain}-${Date.now()}.png`;
+        
+        link.href = url;
+        link.download = filename;
+        link.click();
+        
+        // Clean up
+        URL.revokeObjectURL(url);
+    }, 'image/png');
+}
+
+        // Initialize with navigation visibility
+        updateInfoText();
+        
+        // Initial draw
+        drawScope();
+
+    // Capture button
+document.getElementById('captureButton').addEventListener('click', captureGraph);
+
+    </script>
+</body>
+</html>
